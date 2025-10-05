@@ -1,0 +1,87 @@
+# VaanamWeather Makefile
+# Simplifies common development and deployment tasks
+
+.PHONY: help install run test docker-build docker-run deploy-gcp deploy-aws deploy-azure clean
+
+help:
+	@echo "VaanamWeather - Available Commands:"
+	@echo "  make install      - Install dependencies"
+	@echo "  make run          - Run development server"
+	@echo "  make test         - Run tests"
+	@echo "  make docker-build - Build Docker image"
+	@echo "  make docker-run   - Run Docker container"
+	@echo "  make docker-stop  - Stop Docker container"
+	@echo "  make deploy-gcp   - Deploy to Google Cloud"
+	@echo "  make deploy-aws   - Deploy to AWS"
+	@echo "  make deploy-azure - Deploy to Azure"
+	@echo "  make logs         - View Docker logs"
+	@echo "  make clean        - Clean temporary files"
+
+install:
+	@echo "📦 Installing dependencies..."
+	pip install -r requirements.txt
+
+run:
+	@echo "🚀 Starting development server..."
+	python main.py
+
+test:
+	@echo "🧪 Running tests..."
+	pytest test_api.py -v
+
+docker-build:
+	@echo "🏗️  Building Docker image..."
+	docker build -t vaanam-weather-api:latest .
+
+docker-run:
+	@echo "🐳 Starting Docker container..."
+	docker-compose up -d
+	@echo "✅ Container started. Access at http://localhost:8000"
+	@echo "📊 Health check: http://localhost:8000/api/health"
+	@echo "📚 API docs: http://localhost:8000/docs"
+
+docker-stop:
+	@echo "🛑 Stopping Docker container..."
+	docker-compose down
+
+logs:
+	@echo "📋 Viewing Docker logs..."
+	docker-compose logs -f
+
+deploy-gcp:
+	@echo "☁️  Deploying to Google Cloud Platform..."
+	chmod +x deploy-gcp.sh
+	./deploy-gcp.sh
+
+deploy-aws:
+	@echo "☁️  Deploying to AWS..."
+	chmod +x deploy-aws.sh
+	./deploy-aws.sh
+
+deploy-azure:
+	@echo "☁️  Deploying to Azure..."
+	chmod +x deploy-azure.sh
+	./deploy-azure.sh
+
+clean:
+	@echo "🧹 Cleaning temporary files..."
+	find . -type f -name '*.pyc' -delete
+	find . -type d -name '__pycache__' -delete
+	find . -type d -name '*.egg-info' -exec rm -rf {} +
+	rm -rf .pytest_cache
+	rm -rf build dist
+	@echo "✅ Cleanup complete"
+
+format:
+	@echo "🎨 Formatting code..."
+	black main.py test_api.py
+	@echo "✅ Code formatted"
+
+lint:
+	@echo "🔍 Linting code..."
+	flake8 main.py test_api.py --max-line-length=120
+	@echo "✅ Linting complete"
+
+dev:
+	@echo "🔥 Starting development server with auto-reload..."
+	uvicorn main:app --reload --host 0.0.0.0 --port 8000
